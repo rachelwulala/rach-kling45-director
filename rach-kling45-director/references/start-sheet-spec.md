@@ -27,7 +27,7 @@
   - 同一地点如需多角度叙事，出 2–3 张互补机位（如“山下仰看橡树山坡” + “树下俯看土路与玉米地” + “陨石坑纵深视角”）。
 - **特殊状态 / 特效定义图（极高价值）**
   - **不可逆战损变体**：角色断手、撕破外套、汽车掀顶后，专门生成一张新的角色/物体状态图，用于后续场次替换原格或新增格号。
-  - **高风险特效视觉**：如“激光扫描切面（暗金属雕纹+发光金边、无血腥）”，单独生 1 格放进拼板并编号，比纯文字描述稳定十倍。
+  - **高风险特效视觉**：如“激光扫描切面（暗金属雕纹+发光金边、无血腥）”，单独生 1 格放进拼板并编号，方便逐镜核对效果。
 
 ---
 
@@ -58,23 +58,25 @@
 
 ## 三、两种拼板制作方式
 
-### 方式 1：用内置 Python 脚本自动合成（推荐，1秒出图）
+### 方式 1：用内置 Python 脚本自动合成
 本 Skill 自带 [scripts/make_sheet.py](../scripts/make_sheet.py)（已内嵌 `uv` 依赖声明，免手动装包），只需准备好单张资产图，传入图片路径和画幅即可自动生成带深色底、清晰边框与左上角数字角标的参考拼板。
 
-示例命令（按 21:9 合成 6 格拼板，前两列为人物全身/特写，右列为场景）：
+先进入含有 `SKILL.md` 的文件夹。以下示例假设图片就在当前目录，也可以把图片名换成实际路径。路径里有空格时请加双引号。
+
+**规则网格按行编号**。用 `--cols 3` 合成 6 格横屏拼板，第一行依次是 1 号人物全身、2 号面部、3 号场景，第二行从 4 号开始。
 ```bash
-uv run /Users/rachelz/.gemini/config/skills/rach-kling45-director/scripts/make_sheet.py \
+uv run scripts/make_sheet.py \
   --aspect 21:9 \
-  --cols 3 \
+  --cols 3 --fit contain \
   --output ./scene01_sheet.png \
   vera_full.png vera_face.png hill_wide.png \
   tim_full.png tim_face.png under_oak.png
 ```
 若需要不规则多列布局（如中间放竖长格、右侧叠放 3 张横场景图），可使用 `--layout` 列定义参数（详见脚本 `--help`）：
 ```bash
-uv run /Users/rachelz/.gemini/config/skills/rach-kling45-director/scripts/make_sheet.py \
+uv run scripts/make_sheet.py \
   --aspect 21:9 \
-  --layout "2,2,1,2,3" \
+  --layout "2,2,1,2,3" --fit contain \
   --output ./scene06_sheet.png \
   1_vera.png 2_tim.png \
   3_vera_face.png 4_tim_face.png \
@@ -83,7 +85,9 @@ uv run /Users/rachelz/.gemini/config/skills/rach-kling45-director/scripts/make_s
   8_hill.png 9_oak_view.png 10_crater.png
 ```
 > 若已全局安装 `pillow`，也可直接将命令开头的 `uv run` 替换为 `python3`。
-> `--layout "2,2,1,2,3"` 表示共 5 列：第 1 列上下 2 格（编为 1、2）、第 2 列上下 2 格（编为 3、4）、第 3 列通高 1 格（编为 5）、第 4 列上下 2 格（编为 6、7）、第 5 列上下 3 格（编为 8、9、10）——与原帖 10 格拼板结构完全一致！
+> `--layout "2,2,1,2,3"` 表示共 5 列：第 1 列上下 2 格（编为 1、2）、第 2 列上下 2 格（编为 3、4）、第 3 列通高 1 格（编为 5）、第 4 列上下 2 格（编为 6、7）、第 5 列上下 3 格（编为 8、9、10）。
+
+这两个示例都使用 `--fit contain` 保留完整画面。省略时，脚本会居中偏上裁切以铺满每一格。请在导出后核对角标有无遮挡，并按实际出图顺序写映射表。
 
 ### 方式 2：手动在 PS / Figma / Canva / 剪映排版
 1. 新建 `2520×1080`（21:9）或 `2560×1440`（16:9）黑色背景画布。
